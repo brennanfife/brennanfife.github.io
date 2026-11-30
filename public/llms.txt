@@ -1,0 +1,14 @@
+# Brennan Fife
+
+> Full-stack TypeScript engineer in Denver, Colorado. Builds software that moves money and keeps secrets, mainly in security and finance.
+
+## Contact
+
+- [Email](mailto:brennan@brennan.dev): brennan@brennan.dev
+- [GitHub](https://github.com/brennanfife): code and projects
+- [LinkedIn](https://www.linkedin.com/in/brennan-fife/): work history
+- [X](https://x.com/brennandoteth): posts
+
+## Site
+
+- [Home](https://www.brennan.dev/): one-page personal site
