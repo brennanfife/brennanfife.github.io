@@ -24,7 +24,7 @@ async function findPost(params: PageProps<"/blog/[slug]">["params"]) {
 export async function generateMetadata({
   params,
 }: PageProps<"/blog/[slug]">): Promise<Metadata> {
-  const { slug, title, date, ...post } = await findPost(params);
+  const { slug, title, date, updated, ...post } = await findPost(params);
   const url = `/blog/${slug}/`;
   const description = post.description || title;
 
@@ -39,13 +39,14 @@ export async function generateMetadata({
       url,
       siteName: "Brennan Fife",
       publishedTime: date,
+      modifiedTime: updated,
       images: "/opengraph-image.jpg",
     },
   };
 }
 
 export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
-  const { title, date, html } = await findPost(params);
+  const { title, date, updated, html } = await findPost(params);
 
   return (
     <main className="mx-auto max-w-7xl">
@@ -54,9 +55,14 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
         <h1 className="text-4xl leading-tight font-bold tracking-tight text-balance">
           {title}
         </h1>
-        <time dateTime={date} className="mt-3 block text-base text-muted">
-          {formatDate(date)}
-        </time>
+        <p className="mt-3 text-base text-muted">
+          <time dateTime={date}>{formatDate(date)}</time>
+          {updated > date && (
+            <>
+              . Updated <time dateTime={updated}>{formatDate(updated)}</time>.
+            </>
+          )}
+        </p>
         <div
           className="post mt-8"
           // biome-ignore lint/security/noDangerouslySetInnerHtml: HTML from Markdown files in this repo

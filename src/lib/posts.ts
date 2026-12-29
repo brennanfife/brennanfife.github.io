@@ -1,11 +1,15 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { marked, type Token } from "marked";
+import { parse } from "yaml";
+import { z } from "zod";
 
 export type Post = {
   slug: string;
   /** ISO date from the file name, like "2026-12-29". */
   date: string;
+  /** ISO date of the last change. */
+  updated: string;
   title: string;
   /** Start of the first paragraph, as plain text. Empty if the post has none. */
   description: string;
@@ -15,13 +19,20 @@ export type Post = {
 const postsDir = path.join(process.cwd(), "content/blog");
 const fileNamePattern = /^(\d{4}-\d{2}-\d{2})-([a-z0-9-]+)\.md$/;
 
-// Date.parse accepts days like February 31 and rolls them into the next month.
-function isRealDate(date: string): boolean {
-  const parsed = new Date(date);
-  return (
-    !Number.isNaN(parsed.getTime()) &&
-    parsed.toISOString().slice(0, 10) === date
-  );
+// The fields at the top of a post. Unknown fields fail, so private notes about a post stay out of this repo.
+const fieldsSchema = z.strictObject({
+  created: z.iso.date(),
+  updated: z.iso.date(),
+  // A draft that ends up in this folder stops the build.
+  status: z.literal("published"),
+  category: z.enum(["engineering", "career", "personal"]),
+  tags: z.array(z.string()).nullish(),
+});
+
+function readFields(yaml: string) {
+  const result = fieldsSchema.safeParse(parse(yaml));
+  if (!result.success) throw new Error(z.prettifyError(result.error));
+  return result.data;
 }
 
 function plainText(token: Token): string {
@@ -46,19 +57,39 @@ async function readPost(
   slug: string
 ): Promise<Post> {
   const source = await readFile(path.join(postsDir, fileName), "utf8");
-  const [firstLine = "", ...body] = source.trimStart().split(/\r?\n/);
-
-  if (!firstLine.startsWith("# ")) {
-    throw new Error(`${fileName} must start with a "# Title" line`);
+  const [block, yaml] = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(source) ?? [];
+  if (!block || !yaml) {
+    throw new Error(`${fileName} must start with a block of fields`);
   }
-  if (!isRealDate(date)) {
+
+  let fields: ReturnType<typeof readFields>;
+  try {
+    fields = readFields(yaml);
+  } catch (error) {
+    throw new Error(`${fileName} has a problem in its fields`, {
+      cause: error,
+    });
+  }
+
+  const [firstLine = "", ...body] = source
+    .slice(block.length)
+    .trimStart()
+    .split(/\r?\n/);
+  if (!firstLine.startsWith("# ")) {
+    throw new Error(`${fileName} needs a "# Title" line after its fields`);
+  }
+  if (!z.iso.date().safeParse(date).success) {
     throw new Error(`${fileName} starts with a date that does not exist`);
+  }
+  if (fields.updated < date) {
+    throw new Error(`${fileName} was updated before its publish date`);
   }
 
   const tokens = marked.lexer(body.join("\n"));
   return {
     slug,
     date,
+    updated: fields.updated,
     title: firstLine.slice(2).trim(),
     description: describe(tokens),
     html: marked.parser(tokens),
