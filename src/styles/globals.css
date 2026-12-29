@@ -87,7 +87,8 @@
   }
 
   h2,
-  h3 {
+  h3,
+  h4 {
     margin-top: 2.5rem;
     font-weight: 700;
   }
@@ -123,5 +124,22 @@
     padding: 1rem;
     border-radius: 0.5rem;
     background-color: light-dark(#f4f4f4, #1a1a1a);
+  }
+
+  /* A wide table scrolls on its own, so the page does not. */
+  table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  th,
+  td {
+    padding: 0.25rem 1.5rem 0.25rem 0;
+    vertical-align: top;
+  }
+
+  /* Markdown sets align on a column that has its own alignment. */
+  th:not([align]) {
+    text-align: left;
   }
 }
