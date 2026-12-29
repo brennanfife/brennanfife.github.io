@@ -1,4 +1,4 @@
-import { readdir, readFile } from "node:fs/promises";
+import { access, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { marked, type Token } from "marked";
 import { parse } from "yaml";
@@ -17,16 +17,13 @@ export type Post = {
 };
 
 const postsDir = path.join(process.cwd(), "content/blog");
-const fileNamePattern = /^(\d{4}-\d{2}-\d{2})-([a-z0-9-]+)\.md$/;
+const fileNamePattern = /^(\d{4}-\d{2}-\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$/;
 
-// The fields at the top of a post. Unknown fields fail, so private notes about a post stay out of this repo.
+// Unknown fields fail, so private details of a note stay out of this public repo.
 const fieldsSchema = z.strictObject({
-  created: z.iso.date(),
   updated: z.iso.date(),
   // A draft that ends up in this folder stops the build.
   status: z.literal("published"),
-  category: z.enum(["engineering", "career", "personal"]),
-  tags: z.array(z.string()).nullish(),
 });
 
 function readFields(yaml: string) {
@@ -49,6 +46,49 @@ function describe(tokens: Token[]): string {
 
   const text = plainText(paragraph).replace(/\s+/g, " ").trim();
   return text.length > 160 ? `${text.slice(0, 157).trimEnd()}...` : text;
+}
+
+// Text that only means something in Obsidian, and may be private.
+const obsidianSyntax =
+  /%%|\[\[|\[\^[^\]]+\]|(?<![\w=])==[^\s=][^\n]*?==(?![\w=])|\]\([^)\n]*\.md\)|\s\^[\w-]+$/m;
+
+/** Stops on anything that a reader should not see or that would not work on the site. */
+async function checkBody(fileName: string, tokens: Token[]): Promise<void> {
+  let prose = "";
+  const images: string[] = [];
+
+  marked.walkTokens(tokens, (token) => {
+    if (token.type === "html") {
+      throw new Error(`${fileName} has HTML in it: ${token.raw.trim()}`);
+    }
+    if (token.type === "link" && !/^(https?:|mailto:|\/|#)/.test(token.href)) {
+      throw new Error(`${fileName} has a link that won't work: ${token.raw}`);
+    }
+    if (token.type === "image") images.push(token.href);
+    if (token.type === "text" && !token.tokens) prose += token.text;
+    else if (!["strong", "em", "del", "link"].includes(token.type)) {
+      prose += "\n";
+    }
+  });
+
+  const leftover = obsidianSyntax.exec(prose);
+  if (leftover) {
+    const start = Math.max(0, leftover.index - 20);
+    const nearby = prose.slice(start, leftover.index + 40).trim();
+    throw new Error(`${fileName} has Obsidian syntax in it: ${nearby}`);
+  }
+
+  for (const image of images) {
+    // The site's security policy blocks images from other websites.
+    if (!image.startsWith("/images/")) {
+      throw new Error(
+        `${fileName} has an image from outside /images: ${image}`
+      );
+    }
+    await access(path.join(process.cwd(), "public", image)).catch(() => {
+      throw new Error(`${fileName} has an image that is missing: ${image}`);
+    });
+  }
 }
 
 async function readPost(
@@ -75,7 +115,7 @@ async function readPost(
     .slice(block.length)
     .trimStart()
     .split(/\r?\n/);
-  if (!firstLine.startsWith("# ")) {
+  if (!/^# +\S/.test(firstLine)) {
     throw new Error(`${fileName} needs a "# Title" line after its fields`);
   }
   if (!z.iso.date().safeParse(date).success) {
@@ -86,6 +126,7 @@ async function readPost(
   }
 
   const tokens = marked.lexer(body.join("\n"));
+  await checkBody(fileName, tokens);
   return {
     slug,
     date,
@@ -100,10 +141,17 @@ async function readPost(
 export async function getPosts(): Promise<Post[]> {
   const fileNames = await readdir(postsDir);
   const posts = await Promise.all(
-    fileNames.flatMap((fileName) => {
-      const [, date, slug] = fileNamePattern.exec(fileName) ?? [];
-      return date && slug ? [readPost(fileName, date, slug)] : [];
-    })
+    fileNames
+      .filter((name) => name.endsWith(".md") && name !== "README.md")
+      .map((fileName) => {
+        const [, date, slug] = fileNamePattern.exec(fileName) ?? [];
+        if (!date || !slug) {
+          throw new Error(
+            `${fileName} is not named like 2026-12-29-a-title.md`
+          );
+        }
+        return readPost(fileName, date, slug);
+      })
   );
 
   const slugs = new Set(posts.map((post) => post.slug));

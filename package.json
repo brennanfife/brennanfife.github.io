@@ -4,9 +4,11 @@
     "dev": "next",
     "build": "next build",
     "start": "next start",
+    "post": "node scripts/post.mts",
     "format": "biome format --write .",
     "lint": "biome lint .",
     "check": "biome check .",
+    "test": "node --test scripts/*.test.mts",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
@@ -24,6 +26,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "postcss": "^8.5.35",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2"
   }

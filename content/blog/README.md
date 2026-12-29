@@ -1,17 +1,24 @@
-# Writing a post
+# Blog posts
 
-Posts are written in Obsidian, in the `Blog` folder, and copied here by the
-`publish-post` skill. To add one by hand, name the file
-`YYYY-MM-DD-some-title.md`. The publish date and the web address
-(`/blog/some-title/`) come from the file name:
+Posts are written in Obsidian, in the `Blog` folder. Don't edit them here, because
+the next update from Obsidian replaces them. These commands move them:
+
+```sh
+npm run post -- start "Title"
+npm run post -- preview "Title"
+npm run post -- publish "Title"
+npm run post -- remove "Title"
+```
+
+`publish` also updates a post. The code is in `scripts/`.
+
+A post is named `YYYY-MM-DD-some-title.md`. The publish date and the web address
+(`/blog/some-title/`) come from the name:
 
 ```md
 ---
-created: 2026-12-29
 updated: 2026-12-29
 status: published
-category: engineering
-tags: []
 ---
 
 # Some title
@@ -19,6 +26,4 @@ tags: []
 The post starts here.
 ```
 
-The build checks these fields. The rules, including the list of categories, are
-in `src/lib/posts.ts`. Files with any other name, like this one, are not
-published.
+The build checks every post. The rules are in `src/lib/posts.ts`.

@@ -3,6 +3,7 @@
   "files": {
     "ignoreUnknown": true,
     "includes": [
+      "scripts/**",
       "src/**",
       "*.json",
       "*.js",
