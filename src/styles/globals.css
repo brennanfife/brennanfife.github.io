@@ -1,108 +1,121 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: var(--font-overpass-mono), ui-monospace, monospace;
-  --font-display: var(--font-overpass-mono), ui-monospace, monospace;
-
-  --color-ink: #0b0d10;
-  --color-muted: #9aa1ab;
-  --color-glow: #f3b562;
+@theme inline {
+  --font-sans: var(--font-overpass), sans-serif;
+  --color-muted: var(--muted);
 }
 
-html {
-  color-scheme: dark;
-  background-color: var(--color-ink);
-}
-
-body {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  /* Ligatures like "ff" break the even rhythm of a monospace face. */
-  font-variant-ligatures: none;
-}
-
-::selection {
-  background-color: color-mix(in oklab, var(--color-glow) 35%, transparent);
-}
-
-/* Display weight and tracking live here so they change with the name's typeface. */
 :root {
-  --display-weight: 600;
-  --display-tracking: -0.05em;
+  color-scheme: light dark;
+  --paper: light-dark(#fff, #000);
+  --text: light-dark(#000, #e6e6e6);
+  --muted: light-dark(#595959, #a3a3a3);
+  --underline: light-dark(#b0b0b0, #5e5e5e);
 }
 
-/* Same box the photo covers: object-fit cover at object-position 50% 62% for a 4:3 image. */
+@layer base {
+  html {
+    background-color: var(--paper);
+    color: var(--text);
+    font-family: var(--font-overpass), sans-serif;
+  }
+
+  body {
+    font-size: 1.25rem;
+    line-height: 1.55;
+  }
+
+  a {
+    text-decoration: underline 1px var(--underline);
+    text-underline-offset: 0.25em;
+    transition: text-decoration-color 150ms;
+  }
+
+  a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: var(--text);
+    color: var(--paper);
+  }
+}
+
 .photo-frame {
-  position: absolute;
-  width: max(100cqw, 133.333cqh);
+  display: block;
+  overflow: hidden;
+  border-radius: 0.5rem;
   aspect-ratio: 4 / 3;
-  left: calc((100cqw - max(100cqw, 133.333cqh)) * 0.5);
-  top: calc((100cqh - max(75cqw, 100cqh)) * 0.62);
-  left: round(calc((100cqw - max(100cqw, 133.333cqh)) * 0.5), 1px);
-  top: round(calc((100cqh - max(75cqw, 100cqh)) * 0.62), 1px);
 }
 
-/* Headlamp position in the photo. round() snaps the pin to whole pixels so the
-   1px stem and ring stay sharp; browsers without round() use the plain values. */
-.pin {
-  left: 25%;
-  top: 69.7%;
-  left: round(25%, 1px);
-  top: round(69.7%, 1px);
+.photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left;
+  /* Levels the horizon. The scale hides the corners that the turn would expose. */
+  transform: rotate(1.3deg) scale(1.04);
 }
 
-/* The pin needs a wide, landscape screen: on tall screens the crop pushes the
-   runner to the edge and the label would be cut off. Where the pin shows, the
-   caption is visually hidden but stays readable for screen readers. */
-.pin-layer {
-  display: none;
-}
-
-@media (min-width: 64rem) and (min-aspect-ratio: 1 / 1) {
-  .pin-layer {
-    display: block;
-  }
-
-  .photo-caption {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+@media (min-width: 64rem) {
+  /* The left half of the photo, as tall as the screen minus the page padding and the caption. */
+  .photo-frame {
+    height: clamp(28rem, 100svh - 8.25rem, 56rem);
+    aspect-ratio: 2 / 3;
   }
 }
 
-@keyframes pin-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
+/* Blog post body, which is HTML made from Markdown. */
+.post {
+  overflow-wrap: break-word;
 
-/* The pin fades in once the lights are up, as the last beat of the same load moment. */
-.pin {
-  animation: pin-in 600ms ease-out 1700ms both;
-}
-
-@keyframes lights-on {
-  from {
-    filter: brightness(0.15) saturate(0.4);
+  > * + *,
+  blockquote > * + *,
+  li > * + * {
+    margin-top: 1.25rem;
   }
-  to {
-    filter: none;
+
+  h2,
+  h3 {
+    margin-top: 2.5rem;
+    font-weight: 700;
   }
-}
 
-.lights-on {
-  animation: lights-on 1800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms both;
-}
+  h2 {
+    font-size: 1.5rem;
+  }
 
-@media (prefers-reduced-motion: reduce) {
-  .lights-on,
-  .pin {
-    animation: none;
+  ul,
+  ol {
+    padding-left: 1.5rem;
+  }
+
+  ul {
+    list-style: disc;
+  }
+
+  ol {
+    list-style: decimal;
+  }
+
+  blockquote {
+    padding-left: 1.5rem;
+    color: var(--muted);
+  }
+
+  code {
+    font-size: 0.875em;
+  }
+
+  pre {
+    overflow-x: auto;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    background-color: light-dark(#f4f4f4, #1a1a1a);
   }
 }

@@ -1,6 +1,6 @@
 # Brennan Fife
 
-> Full-stack TypeScript engineer in Denver, Colorado. Builds software that moves money and keeps secrets, mainly in security and finance.
+> Software developer in Denver, Colorado. Has built products in security and finance.
 
 ## Contact
 
@@ -11,4 +11,5 @@
 
 ## Site
 
-- [Home](https://www.brennan.dev/): one-page personal site
+- [Home](https://www.brennan.dev/): name, short bio and links
+- [Blog](https://www.brennan.dev/blog/): posts

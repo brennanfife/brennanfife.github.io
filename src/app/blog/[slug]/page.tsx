@@ -1,0 +1,68 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import { formatDate, getPosts } from "@/lib/posts";
+
+// Only the posts that exist at build time have a page.
+export const dynamicParams = false;
+
+export async function generateStaticParams() {
+  const posts = await getPosts();
+  // The static export fails on an empty list, so an empty blog builds one page that is a 404.
+  return posts.length > 0
+    ? posts.map(({ slug }) => ({ slug }))
+    : [{ slug: "no-posts-yet" }];
+}
+
+async function findPost(params: PageProps<"/blog/[slug]">["params"]) {
+  const { slug } = await params;
+  const post = (await getPosts()).find((item) => item.slug === slug);
+  return post ?? notFound();
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/blog/[slug]">): Promise<Metadata> {
+  const { slug, title, date, ...post } = await findPost(params);
+  const url = `/blog/${slug}/`;
+  const description = post.description || title;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "article",
+      title,
+      description,
+      url,
+      siteName: "Brennan Fife",
+      publishedTime: date,
+      images: "/opengraph-image.jpg",
+    },
+  };
+}
+
+export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
+  const { title, date, html } = await findPost(params);
+
+  return (
+    <main className="mx-auto max-w-6xl">
+      <Link href="/blog/">Blog</Link>
+      <article className="mt-10 max-w-[38rem]">
+        <h1 className="text-4xl leading-tight font-bold tracking-tight text-balance">
+          {title}
+        </h1>
+        <time dateTime={date} className="mt-3 block text-base text-muted">
+          {formatDate(date)}
+        </time>
+        <div
+          className="post mt-8"
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: HTML from Markdown files in this repo
+          dangerouslySetInnerHTML={{ __html: html }}
+        />
+      </article>
+    </main>
+  );
+}

@@ -1,30 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { Overpass_Mono } from "next/font/google";
+import { Overpass } from "next/font/google";
 import type { ReactNode } from "react";
 
+import { siteUrl } from "@/lib/site";
 import "@/styles/globals.css";
 
-// Overpass Mono is the monospace cut of Overpass, an open-source take on
-// Highway Gothic, the lettering on US road signs. The site uses it for everything.
-const overpassMono = Overpass_Mono({
+// Overpass is an open-source take on Highway Gothic, the lettering on US road signs.
+const overpass = Overpass({
   subsets: ["latin"],
-  variable: "--font-overpass-mono",
+  variable: "--font-overpass",
   display: "swap",
 });
 
 const description =
-  "Brennan Fife: full-stack TypeScript engineer in Denver, building software that moves money and keeps secrets.";
+  "Brennan Fife is a software developer in Denver who has built products in security and finance.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.brennan.dev"),
+  metadataBase: new URL(siteUrl),
   title: {
     default: "Brennan Fife",
     template: "%s | Brennan Fife",
   },
   description,
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     title: "Brennan Fife",
     description,
@@ -39,10 +36,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  viewportFit: "cover",
-  themeColor: "#0b0d10",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+  ],
 };
 
 export default function RootLayout({
@@ -51,8 +48,8 @@ export default function RootLayout({
   children: ReactNode;
 }>) {
   return (
-    <html lang="en" className={overpassMono.variable}>
-      <body className="bg-ink font-sans text-neutral-200">{children}</body>
+    <html lang="en" className={overpass.variable}>
+      <body className="px-6 py-10 sm:p-12">{children}</body>
     </html>
   );
 }
