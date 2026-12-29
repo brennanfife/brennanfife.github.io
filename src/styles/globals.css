@@ -63,10 +63,16 @@
 }
 
 @media (min-width: 64rem) {
-  /* The left half of the photo, as tall as the screen minus the page padding and the caption. */
+  /* As tall as the screen minus the page padding and the caption. The 60vw limit
+     leaves room for the text on tall screens. */
   .photo-frame {
-    height: clamp(28rem, 100svh - 8.25rem, 56rem);
-    aspect-ratio: 2 / 3;
+    height: clamp(28rem, min(100svh - 8.25rem, 60vw), 56rem);
+    aspect-ratio: 5 / 6;
+  }
+
+  /* Starts just left of Brennan and reaches the trees on the right. */
+  .photo-frame img {
+    object-position: 47%;
   }
 }
 

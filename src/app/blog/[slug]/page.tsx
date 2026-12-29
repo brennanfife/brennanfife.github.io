@@ -48,7 +48,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
   const { title, date, html } = await findPost(params);
 
   return (
-    <main className="mx-auto max-w-6xl">
+    <main className="mx-auto max-w-7xl">
       <Link href="/blog/">Blog</Link>
       <article className="mt-10 max-w-[38rem]">
         <h1 className="text-4xl leading-tight font-bold tracking-tight text-balance">

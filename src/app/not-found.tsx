@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <main className="mx-auto max-w-6xl space-y-6">
+    <main className="mx-auto max-w-7xl space-y-6">
       <h1 className="text-4xl font-bold tracking-tight">Page not found</h1>
       <p>
         This page does not exist, or it moved.{" "}

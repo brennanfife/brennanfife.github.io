@@ -23,7 +23,7 @@ export default async function Blog() {
   const posts = await getPosts();
 
   return (
-    <main className="mx-auto max-w-6xl">
+    <main className="mx-auto max-w-7xl">
       <Link href="/">Brennan Fife</Link>
       <h1 className="mt-10 text-4xl font-bold tracking-tight">Blog</h1>
       {posts.length === 0 ? (

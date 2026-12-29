@@ -24,12 +24,12 @@ const personJsonLd = {
   sameAs: Object.values(profiles),
 };
 
-// Wide screens crop the photo to a tall 2:3 frame, so its full width is set by the frame's height.
+// Wide screens crop the photo to a 5:6 frame, so its full width is set by the frame's height.
 const photoSizes = "(min-width: 64rem) 120vh, 100vw";
 
 export default function Home() {
   return (
-    <main className="mx-auto flex max-w-6xl flex-col gap-12 lg:flex-row lg:justify-between lg:gap-16">
+    <main className="mx-auto flex max-w-7xl flex-col gap-12 lg:flex-row lg:justify-between lg:gap-16">
       <script
         type="application/ld+json"
         // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD from a constant, with "<" escaped
@@ -82,7 +82,7 @@ export default function Home() {
           />
         </picture>
         <figcaption className="mt-3 text-base text-muted">
-          Flagstaff Mountain, 9&nbsp;pm.
+          Flagstaff Mountain in Boulder, Colorado, 9&nbsp;pm.
         </figcaption>
       </figure>
     </main>
