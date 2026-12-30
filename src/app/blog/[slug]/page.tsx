@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { formatDate, getPosts } from "@/lib/posts";
+import { siteUrl } from "@/lib/site";
 
 // Only the posts that exist at build time have a page.
 export const dynamicParams = false;
@@ -46,10 +47,31 @@ export async function generateMetadata({
 }
 
 export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
-  const { title, date, updated, html } = await findPost(params);
+  const { slug, title, description, date, updated, html } =
+    await findPost(params);
+
+  const url = `${siteUrl}/blog/${slug}/`;
+  const postJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: title,
+    description: description || title,
+    url,
+    mainEntityOfPage: url,
+    datePublished: date,
+    dateModified: updated,
+    author: { "@type": "Person", name: "Brennan Fife", url: siteUrl },
+  };
 
   return (
     <main className="mx-auto max-w-7xl">
+      <script
+        type="application/ld+json"
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD from a post in this repo, with "<" escaped
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(postJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       <Link href="/blog/">Blog</Link>
       <article className="mt-10 max-w-[38rem]">
         <h1 className="text-4xl leading-tight font-bold tracking-tight text-balance">
