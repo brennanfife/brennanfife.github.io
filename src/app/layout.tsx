@@ -13,12 +13,12 @@ const overpass = Overpass({
 });
 
 const description =
-  "Brennan Fife is a software developer in Denver who has built products in security and finance.";
+  "Brennan Fife is a software developer in Denver, Colorado, who has built products in security and finance.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Brennan Fife",
+    default: "Brennan Fife | Software developer in Denver, Colorado",
     template: "%s | Brennan Fife",
   },
   description,
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: light)", color: "#faf8f3" },
     { media: "(prefers-color-scheme: dark)", color: "#000000" },
   ],
 };

@@ -7,7 +7,7 @@
 
 :root {
   color-scheme: light dark;
-  --paper: light-dark(#fff, #000);
+  --paper: light-dark(#faf8f3, #000);
   --text: light-dark(#000, #e6e6e6);
   --muted: light-dark(#595959, #a3a3a3);
   --underline: light-dark(#b0b0b0, #5e5e5e);
@@ -123,7 +123,7 @@
     overflow-x: auto;
     padding: 1rem;
     border-radius: 0.5rem;
-    background-color: light-dark(#f4f4f4, #1a1a1a);
+    background-color: light-dark(#f1eee6, #1a1a1a);
   }
 
   /* A wide table scrolls on its own, so the page does not. */

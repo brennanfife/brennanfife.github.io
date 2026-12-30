@@ -42,8 +42,8 @@ export default function Home() {
         <div>
           <h1 className="text-4xl font-bold tracking-tight">Brennan Fife</h1>
           <p className="mt-6">
-            I’m a software developer in Denver. I’ve built products in security
-            and finance.
+            I’m a software developer in Denver, Colorado. I’ve built products in
+            security and finance.
           </p>
         </div>
         <p>
