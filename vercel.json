@@ -1,5 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/blog/10-predictions-for-ai-in-2027/",
+      "destination": "/blog/opinions-thoughts-and-predictions-for-2027/",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { siteUrl } from "@/lib/site";
+import { email, siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
-
-const email = "brennan@brennan.dev";
 
 const profiles = {
   github: "https://github.com/brennanfife",

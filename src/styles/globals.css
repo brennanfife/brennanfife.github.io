@@ -82,7 +82,9 @@
 
   > * + *,
   blockquote > * + *,
-  li > * + * {
+  li > * + *,
+  /* Items with blank lines between them in Markdown. */
+    li:has(> p) + li {
     margin-top: 1.25rem;
   }
 

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { formatDate, getPosts } from "@/lib/posts";
+import { getPosts } from "@/lib/posts";
+import { PostDates } from "./post-dates";
 
 const description = "Brennan Fife’s blog.";
 
@@ -29,18 +30,13 @@ export default async function Blog() {
       {posts.length === 0 ? (
         <p className="mt-6">No posts yet.</p>
       ) : (
-        <ul className="mt-6 max-w-[38rem] space-y-4">
+        <ul className="mt-6 max-w-[38rem] space-y-8">
           {posts.map((post) => (
-            <li
-              key={post.slug}
-              className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between sm:gap-8"
-            >
+            <li key={post.slug}>
               <Link href={`/blog/${post.slug}/`}>{post.title}</Link>
-              <p className="shrink-0 text-base text-muted">
-                Posted <time dateTime={post.date}>{formatDate(post.date)}</time>
-                <br />
-                Updated{" "}
-                <time dateTime={post.updated}>{formatDate(post.updated)}</time>
+              {post.description && <p className="mt-1">{post.description}</p>}
+              <p className="mt-1 text-base text-muted">
+                <PostDates date={post.date} updated={post.updated} />
               </p>
             </li>
           ))}

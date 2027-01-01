@@ -1,6 +1,7 @@
 import { access, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { marked, type Token } from "marked";
+import { marked, Renderer, type Token, type Tokens } from "marked";
+import sharp from "sharp";
 import { parse } from "yaml";
 import { z } from "zod";
 
@@ -11,7 +12,7 @@ export type Post = {
   /** ISO date of the last change. */
   updated: string;
   title: string;
-  /** Start of the first paragraph, as plain text. Empty if the post has none. */
+  /** Start of the first paragraph with text, as plain text. Empty if the post has none. */
   description: string;
   html: string;
 };
@@ -33,6 +34,7 @@ function readFields(yaml: string) {
 }
 
 function plainText(token: Token): string {
+  if (token.type === "image") return "";
   if ("tokens" in token && token.tokens) {
     return token.tokens.map(plainText).join("");
   }
@@ -41,10 +43,11 @@ function plainText(token: Token): string {
 }
 
 function describe(tokens: Token[]): string {
-  const paragraph = tokens.find((token) => token.type === "paragraph");
-  if (!paragraph) return "";
-
-  const text = plainText(paragraph).replace(/\s+/g, " ").trim();
+  const text =
+    tokens
+      .filter((token) => token.type === "paragraph")
+      .map((token) => plainText(token).replace(/\s+/g, " ").trim())
+      .find((paragraph) => paragraph !== "") ?? "";
   return text.length > 160 ? `${text.slice(0, 157).trimEnd()}...` : text;
 }
 
@@ -52,8 +55,36 @@ function describe(tokens: Token[]): string {
 const obsidianSyntax =
   /%%|\[\[|\[\^[^\]]+\]|(?<![\w=])==[^\s=][^\n]*?==(?![\w=])|\]\([^)\n]*\.md\)|\s\^[\w-]+$/m;
 
-/** Stops on anything that a reader should not see or that would not work on the site. */
-async function checkBody(fileName: string, tokens: Token[]): Promise<void> {
+type ImageSizes = Map<string, { width: number; height: number }>;
+
+/** Gives each image its size, so the text does not move when the image loads. */
+class PostRenderer extends Renderer {
+  sizes: ImageSizes;
+
+  constructor(sizes: ImageSizes) {
+    super();
+    this.sizes = sizes;
+  }
+
+  override image(token: Tokens.Image): string {
+    const html = super.image(token);
+    const size = this.sizes.get(token.href);
+    if (!size) return html;
+    return html.replace(
+      /^<img /,
+      `<img width="${size.width}" height="${size.height}" `
+    );
+  }
+}
+
+/**
+ * Stops on anything that a reader should not see or that would not work on the site.
+ * Returns the sizes of the images.
+ */
+async function checkBody(
+  fileName: string,
+  tokens: Token[]
+): Promise<ImageSizes> {
   let prose = "";
   const images: string[] = [];
 
@@ -78,6 +109,7 @@ async function checkBody(fileName: string, tokens: Token[]): Promise<void> {
     throw new Error(`${fileName} has Obsidian syntax in it: ${nearby}`);
   }
 
+  const sizes: ImageSizes = new Map();
   for (const image of images) {
     // The site's security policy blocks images from other websites.
     if (!image.startsWith("/images/")) {
@@ -85,10 +117,14 @@ async function checkBody(fileName: string, tokens: Token[]): Promise<void> {
         `${fileName} has an image from outside /images: ${image}`
       );
     }
-    await access(path.join(process.cwd(), "public", image)).catch(() => {
+    const file = path.join(process.cwd(), "public", image);
+    await access(file).catch(() => {
       throw new Error(`${fileName} has an image that is missing: ${image}`);
     });
+    const { width, height } = await sharp(file).metadata();
+    sizes.set(image, { width, height });
   }
+  return sizes;
 }
 
 async function readPost(
@@ -126,14 +162,14 @@ async function readPost(
   }
 
   const tokens = marked.lexer(body.join("\n"));
-  await checkBody(fileName, tokens);
+  const sizes = await checkBody(fileName, tokens);
   return {
     slug,
     date,
     updated: fields.updated,
     title: firstLine.slice(2).trim(),
     description: describe(tokens),
-    html: marked.parser(tokens),
+    html: marked.parser(tokens, { renderer: new PostRenderer(sizes) }),
   };
 }
 

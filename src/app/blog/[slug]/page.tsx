@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { formatDate, getPosts } from "@/lib/posts";
-import { siteUrl } from "@/lib/site";
+import { getPosts } from "@/lib/posts";
+import { email, siteUrl } from "@/lib/site";
+import { PostDates } from "../post-dates";
 
 // Only the posts that exist at build time have a page.
 export const dynamicParams = false;
@@ -78,9 +79,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
           {title}
         </h1>
         <p className="mt-3 text-base text-muted">
-          Posted <time dateTime={date}>{formatDate(date)}</time>
-          <br />
-          Updated <time dateTime={updated}>{formatDate(updated)}</time>
+          <PostDates date={date} updated={updated} />
         </p>
         <div
           className="post mt-8"
@@ -88,6 +87,11 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
           dangerouslySetInnerHTML={{ __html: html }}
         />
       </article>
+      <footer className="mt-12 max-w-[38rem]">
+        You can email me about this post at{" "}
+        <a href={`mailto:${email}`}>{email}</a>, or go back to the{" "}
+        <Link href="/blog/">blog</Link>.
+      </footer>
     </main>
   );
 }
