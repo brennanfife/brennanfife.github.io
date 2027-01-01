@@ -36,12 +36,12 @@ export default async function Blog() {
               className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between sm:gap-8"
             >
               <Link href={`/blog/${post.slug}/`}>{post.title}</Link>
-              <time
-                dateTime={post.date}
-                className="shrink-0 text-base text-muted"
-              >
-                {formatDate(post.date)}
-              </time>
+              <p className="shrink-0 text-base text-muted">
+                Posted <time dateTime={post.date}>{formatDate(post.date)}</time>
+                <br />
+                Updated{" "}
+                <time dateTime={post.updated}>{formatDate(post.updated)}</time>
+              </p>
             </li>
           ))}
         </ul>

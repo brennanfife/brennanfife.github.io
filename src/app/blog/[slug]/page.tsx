@@ -78,12 +78,9 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
           {title}
         </h1>
         <p className="mt-3 text-base text-muted">
-          <time dateTime={date}>{formatDate(date)}</time>
-          {updated > date && (
-            <>
-              . Updated <time dateTime={updated}>{formatDate(updated)}</time>.
-            </>
-          )}
+          Posted <time dateTime={date}>{formatDate(date)}</time>
+          <br />
+          Updated <time dateTime={updated}>{formatDate(updated)}</time>
         </p>
         <div
           className="post mt-8"
